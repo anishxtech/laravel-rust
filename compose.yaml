@@ -1,0 +1,37 @@
+services:
+  app:
+    build: .
+    container_name: laravel-rust
+    working_dir: /workspace
+    volumes:
+      - ./:/workspace                         # your code, editable from Windows
+      - cargo-registry:/usr/local/cargo/registry  # downloaded crates (cached)
+      - cargo-target:/cargo-target            # compiled output (cached, fast)
+    ports:
+      - "8000:8000"   # the app
+      - "5174:5174"   # Vite dev server (5173 is used by the primo project)
+    depends_on:
+      db:
+        condition: service_healthy
+    tty: true
+    stdin_open: true
+
+  db:
+    image: postgres:17
+    container_name: laravel-rust-db
+    environment:
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: laravel
+    ports:
+      - "5433:5432"   # 5432 is already used on this PC; connect from Windows tools on 5433
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  cargo-registry:
+  cargo-target:
+  pg-data:
