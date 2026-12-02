@@ -3,6 +3,10 @@ use laravel::model::create;
 
 use crate::models::User;
 
+mod posts;
+
+pub use posts::posts;
+
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
     // User::factory().count(10).create().await?;
@@ -12,6 +16,8 @@ pub async fn database() -> laravel::Result<()> {
         email: "test@example.com",
     })
     .await?;
+
+    posts().await?;
 
     Ok(())
 }
