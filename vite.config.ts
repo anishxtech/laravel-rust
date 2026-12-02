@@ -29,8 +29,16 @@ export default defineConfig({
         wgslVitePlugin(),
     ]),
     server: {
-        host: 'localhost',
+        // Running inside Docker: listen on all interfaces, on 5174 (5173 is used by another project).
+        host: '0.0.0.0',
+        port: 5174,
+        strictPort: true,
+        // The address your Windows browser uses to reach Vite (0.0.0.0 isn't loadable in a browser).
+        origin: 'http://localhost:5174',
+        hmr: { host: 'localhost', port: 5174 },
+        cors: true,
         // The app writes to storage/ and Cargo to target/: neither is a change to the frontend.
-        watch: { ignored: ['**/storage/**', '**/target/**'] },
+        // Polling is needed because edits made on Windows don't send file events into Docker.
+        watch: { ignored: ['**/storage/**', '**/target/**'], usePolling: true },
     },
 });
